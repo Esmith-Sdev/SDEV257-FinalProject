@@ -62,7 +62,7 @@ export default function Movies() {
           useNativeDriver: true,
         }).start();
       },
-    })
+    }),
   ).current;
 
   useEffect(() => {
@@ -73,7 +73,7 @@ export default function Movies() {
     try {
       const API_KEY = "04f9d75130f5f72bf67209e225c978f2";
       const res = await fetch(
-        `https://api.themoviedb.org/3/trending/movie/week?api_key=${API_KEY}`
+        `https://api.themoviedb.org/3/trending/movie/week?api_key=${API_KEY}`,
       );
       const data = await res.json();
       setMovies(data.results);
@@ -123,7 +123,7 @@ export default function Movies() {
               duration: 0,
               useNativeDriver: true,
             }),
-          ])
+          ]),
         ).start();
       });
     }
@@ -155,10 +155,7 @@ export default function Movies() {
         numColumns={3}
         columnWrapperStyle={styles.row}
         renderItem={({ item }) => (
-          <Pressable
-            style={styles.item}
-            onPress={() => setSelectedMovie(item)}
-          >
+          <Pressable style={styles.item} onPress={() => setSelectedMovie(item)}>
             <Image
               source={{
                 uri: `https://image.tmdb.org/t/p/w200${item.poster_path}`,
@@ -182,53 +179,59 @@ export default function Movies() {
           />
 
           <Pressable
-            style={{ flex: 1, width: "100%" }}
+            style={StyleSheet.absoluteFillObject}
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
               setSelectedMovie(null);
             }}
           >
-            <Pressable
-              style={styles.overlayContent}
-              onPress={(e) => e.stopPropagation()}
-            >
-              {/* PARALLAX POSTER */}
-              <Animated.Image
-                {...panResponder.panHandlers}
-                source={{
-                  uri: `https://image.tmdb.org/t/p/w500${selectedMovie.poster_path}`,
-                }}
-                style={[
-                  styles.largePoster,
-                  {
-                    transform: [
-                      { scale: scaleAnim },
-                      { translateX: parallaxX },
-                      { translateY: parallaxY },
-                    ],
-                    shadowColor: ACCENT,
-                  },
-                ]}
-                resizeMode="contain"
-              />
-
-              {/* INFO PANEL */}
-              <Animated.View
-                style={[
-                  styles.infoPanel,
-                  { transform: [{ translateY: slideAnim }] },
-                ]}
-              >
-                <Animated.View
-                  style={{ transform: [{ translateY: scrollAnim }] }}
+            <View style={styles.center}>
+              <Pressable style={styles.overlayContent} onPress={() => {}}>
+                {/* PARALLAX POSTER */}
+                <Pressable
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setSelectedMovie(null);
+                  }}
                 >
-                  <Text style={[styles.infoTitle, { color: ACCENT }]}>
-                    {selectedMovie.title}
-                  </Text>
-                  <Text style={styles.infoText}>{selectedMovie.overview}</Text>
+                  <Animated.Image
+                    source={{
+                      uri: `https://image.tmdb.org/t/p/w500${selectedMovie.poster_path}`,
+                    }}
+                    style={[
+                      styles.largePoster,
+                      {
+                        transform: [
+                          { scale: scaleAnim },
+                          { translateX: parallaxX },
+                          { translateY: parallaxY },
+                        ],
+                        shadowColor: ACCENT,
+                      },
+                    ]}
+                    resizeMode="contain"
+                  />
+                </Pressable>
+                {/* INFO PANEL */}
+                <Animated.View
+                  style={[
+                    styles.infoPanel,
+                    { transform: [{ translateY: slideAnim }] },
+                  ]}
+                >
+                  <Animated.View
+                    style={{ transform: [{ translateY: scrollAnim }] }}
+                  >
+                    <Text style={[styles.infoTitle, { color: ACCENT }]}>
+                      {selectedMovie.title}
+                    </Text>
+                    <Text style={styles.infoText}>
+                      {selectedMovie.overview}
+                    </Text>
+                  </Animated.View>
                 </Animated.View>
-              </Animated.View>
-            </Pressable>
+              </Pressable>
+            </View>
           </Pressable>
         </Animated.View>
       )}
@@ -284,18 +287,17 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: "center",
     alignItems: "center",
+    backgroundColor: "rgba(0, 0 ,0, .5)",
   },
 
   overlayContent: {
-    width: "90%",
-    height: "85%",
-    alignSelf: "center",
+    justifyContent: "center",
     alignItems: "center",
   },
 
   largePoster: {
-    width: width * 0.85,
-    height: height * 0.55,
+    width: width * 0.75,
+    height: height * 0.45,
     borderRadius: 12,
     marginBottom: 12,
     shadowOpacity: 0.8,
@@ -304,7 +306,7 @@ const styles = StyleSheet.create({
   },
 
   infoPanel: {
-    width: "100%",
+    width: "90%",
     height: "22%",
     backgroundColor: "rgba(0,0,0,0.75)",
     borderTopLeftRadius: 16,
